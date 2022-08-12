@@ -13,6 +13,7 @@ type KsniffSettings struct {
 	UserSpecifiedPodCreateTimeout  time.Duration
 	UserSpecifiedContainer         string
 	UserSpecifiedNamespace         string
+	UserSpecifiedPrivNamespace     string
 	UserSpecifiedOutputFile        string
 	UserSpecifiedLocalTcpdumpPath  string
 	UserSpecifiedRemoteTcpdumpPath string
