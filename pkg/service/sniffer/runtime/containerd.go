@@ -40,10 +40,10 @@ func (d *ContainerdBridge) BuildTcpdumpCommand(containerId *string, netInterface
     export CONTAINERD_NAMESPACE="k8s.io"
     export CONTAINER_RUNTIME_ENDPOINT="unix:///host${CONTAINERD_SOCKET}"
     export IMAGE_SERVICE_ENDPOINT=${CONTAINER_RUNTIME_ENDPOINT}
-    crictl pull %s %s >/dev/null
-    netns=$(crictl inspect %s | jq '.info.runtimeSpec.linux.namespaces[] | select(.type == "network") | .path' | tr -d '"')
-    exec chroot /host ctr -a ${CONTAINERD_SOCKET} run --rm --with-ns "network:${netns}" %s %s %s 
-    `, d.socketPath, tcpdumpCrictlFlags, tcpdumpImage, *containerId, tcpdumpImage, d.tcpdumpContainerName, tcpdumpCommand)
+    netns=$(chroot /host ctr container info %s | jq -r '.Spec.linux.namespaces[] | select(.type == "network") | .path')
+    chroot /host ctr image pull %s %s > /dev/null
+    exec chroot /host ctr -a ${CONTAINERD_SOCKET} run --rm --with-ns "network:${netns}" %s %s %s
+    `, d.socketPath, *containerId, tcpdumpCrictlFlags, tcpdumpImage, tcpdumpImage, d.tcpdumpContainerName, tcpdumpCommand)
 	command := []string{"/bin/sh", "-c", shellScript}
 	return command
 }
